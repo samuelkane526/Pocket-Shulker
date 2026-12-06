@@ -1,5 +1,6 @@
-**Pocket Shulker streamlines Shulker Box and Ender Chest storage with vanilla-style shortcuts—no extra GUIs, keybinds, or block placing required.
-**
+****Pocket Shulker streamlines Shulker Box and Ender Chest storage with vanilla-style shortcuts—no extra GUIs, keybinds, or block placing required.
+****
+
 **FEATURES**
 
 • Open from Hand (Shift + Right-Click Air): Sneak and right-click empty air while holding any Shulker Box  or an Ender Chest in your main hand or off-hand to open its inventory directly. 
