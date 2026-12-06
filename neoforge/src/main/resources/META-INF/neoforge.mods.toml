@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="pocket_shulker"
+version="${version}"
+displayName="Pocket Shulker"
+logoFile="assets/pocket_shulker/icon.png"
+authors="Yhanin"
+description='''Open Shulker Boxes and Ender Chests in mid-air or inside your inventory, plus bundle-style quick-insert—no placing required.'''
+
+[[mixins]]
+config="easyenderchestmenu.common.mixins.json"
+
+[[dependencies.pocket_shulker]]
+modId="neoforge"
+type="required"
+versionRange="[26.3,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.pocket_shulker]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version},)"
+ordering="NONE"
+side="CLIENT"

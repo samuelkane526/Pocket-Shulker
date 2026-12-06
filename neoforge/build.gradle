@@ -1,0 +1,37 @@
+plugins {
+	id 'net.neoforged.moddev'
+}
+
+base {
+	archivesName = "PocketShulker-${project.minecraft_version}-neoforge"
+}
+
+neoForge {
+	version = "${project.neo_version}"
+
+	mods {
+		"pocket_shulker" {
+			sourceSet sourceSets.main
+			sourceSet project(':common').sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	implementation project(':common')
+}
+
+processResources {
+	def replaceProperties = [
+		version: project.version,
+		minecraft_version: project.minecraft_version
+	]
+	inputs.properties replaceProperties
+	filesMatching(['META-INF/neoforge.mods.toml']) {
+		expand replaceProperties
+	}
+}
+
+jar {
+	from(project(':common').sourceSets.main.output)
+}

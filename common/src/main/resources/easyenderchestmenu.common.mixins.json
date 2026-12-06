@@ -1,0 +1,20 @@
+{
+	"required": true,
+	"package": "com.easyenderchestmenu.common.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"EnderChestBlockMixin",
+		"ServerPlayerMixin"
+	],
+	"client": [
+		"AbstractContainerScreenMixin",
+		"ClientPacketListenerMixin",
+		"ClientTooltipComponentMixin",
+		"ItemStackMixin",
+		"KeyMappingAccessor",
+		"MouseHandlerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

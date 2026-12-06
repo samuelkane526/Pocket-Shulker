@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "pocket-shulker",
+	"version": "${version}",
+	"name": "Pocket Shulker",
+	"description": "Open Shulker Boxes and Ender Chests in mid-air or inside your inventory, plus bundle-style quick-insert—no placing required.",
+	"authors": [
+		"Yhanin"
+	],
+	"license": "MIT",
+	"icon": "assets/pocket-shulker/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.easyenderchestmenu.fabric.EasyEnderchestMenuFabric"
+		]
+	},
+	"mixins": [
+		"easyenderchestmenu.common.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,13 @@
+plugins {
+	id 'net.fabricmc.fabric-loom'
+}
+
+base {
+	archivesName = "PocketShulker-${project.minecraft_version}-common"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	// Provide Mixin + ASM annotations only; no Fabric Loader or Fabric API on common classpath
+	compileOnly "net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7"
+}
