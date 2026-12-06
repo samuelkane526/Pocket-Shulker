@@ -1,5 +1,4 @@
-****Pocket Shulker streamlines Shulker Box and Ender Chest storage with vanilla-style shortcuts—no extra GUIs, keybinds, or block placing required.
-****
+**Pocket Shulker streamlines Shulker Box and Ender Chest storage with vanilla-style shortcuts—no extra GUIs, keybinds, or block placing required.**
 
 **FEATURES**
 
