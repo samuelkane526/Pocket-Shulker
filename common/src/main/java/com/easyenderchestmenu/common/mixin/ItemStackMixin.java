@@ -1,6 +1,9 @@
 package com.easyenderchestmenu.common.mixin;
 
 import com.easyenderchestmenu.common.client.ModKeyMappings;
+import com.easyenderchestmenu.common.client.ModQolOptions;
+import com.easyenderchestmenu.common.guard.SinglePlayerGuard;
+import com.easyenderchestmenu.common.menu.SessionContext;
 import com.easyenderchestmenu.common.tooltip.ShulkerTooltipComponent;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -8,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +36,10 @@ public abstract class ItemStackMixin {
 		ItemStack self = (ItemStack) (Object) this;
 		if (Block.byItem(self.getItem()) instanceof ShulkerBoxBlock shulkerBlock && ModKeyMappings.isPreviewKeyDown()) {
 			cir.setReturnValue(Optional.of(new ShulkerTooltipComponent(self, shulkerBlock.getColor())));
+		} else if (self.is(Items.ENDER_CHEST)
+			&& ModQolOptions.isHoverViewEnderChestEnabled()
+			&& SinglePlayerGuard.isSinglePlayerClient()) {
+			cir.setReturnValue(Optional.of(new ShulkerTooltipComponent(SessionContext.getClientEnderChestSnapshot())));
 		}
 	}
 

@@ -1,6 +1,22 @@
 {
   "key.category.pocket_shulker.main": "Pocket Shulker",
   "key.pocket_shulker.preview": "Shulker Tooltip Preview",
-  "key.pocket_shulker.air_open_modifier": "Air-Open Modifier",
-  "key.pocket_shulker.open_held": "Open Held Container"
+  "key.pocket_shulker.air_open_modifier": "Air-Open Container",
+  "key.pocket_shulker.open_held": "Open Held Container",
+  "key.pocket_shulker.inv_ender_chest_modifier": "Inventory Ender Chest",
+  "key.pocket_shulker.inv_crafting_table_modifier": "Inventory Workstations",
+  "key.pocket_shulker.inv_shulker_open": "Inventory Shulker Box",
+  "key.pocket_shulker.shulker_quick_insert": "Shulker Bundle Quick Insert",
+  "key.pocket_shulker.shulker_quick_extract": "Shulker Bundle Quick Extract",
+  "pocket_shulker.config.title": "Pocket Shulker Menu",
+  "pocket_shulker.config.section.qol": "- Quality of Life -",
+  "pocket_shulker.config.section.keybinds": "- Keybinds -",
+  "pocket_shulker.qol.container_sounds": "Container Open/Close Sounds",
+  "pocket_shulker.qol.esc_returns_to_parent": "Esc Returns to Previous Screen",
+  "pocket_shulker.qol.hover_view_shulker": "Hover to View Shulker Inventory",
+  "pocket_shulker.qol.hover_view_ender_chest": "Hover to View Ender Chest",
+  "pocket_shulker.config.always_on": "Always On",
+  "pocket_shulker.config.reset": "Reset",
+  "pocket_shulker.config.reset_all": "Reset All",
+  "pocket_shulker.config.done": "Done"
 }

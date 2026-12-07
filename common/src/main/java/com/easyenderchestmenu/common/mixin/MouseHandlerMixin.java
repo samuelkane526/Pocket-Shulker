@@ -1,10 +1,12 @@
 package com.easyenderchestmenu.common.mixin;
 
+import com.easyenderchestmenu.common.client.ModKeyMappings;
 import com.easyenderchestmenu.common.guard.SinglePlayerGuard;
 import com.easyenderchestmenu.common.menu.SessionContext;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,6 +29,13 @@ public abstract class MouseHandlerMixin {
 
 	@Shadow
 	private double ypos;
+
+	@Inject(method = "onButton", at = @At("HEAD"))
+	private void easyenderchest$trackMouseButtons(long window, MouseButtonInfo buttonInfo, int action, CallbackInfo ci) {
+		if (this.minecraft.getWindow() != null && window == this.minecraft.getWindow().handle()) {
+			ModKeyMappings.setMouseButtonState(buttonInfo.button(), action != 0);
+		}
+	}
 
 	@Inject(method = "releaseMouse", at = @At("TAIL"))
 	private void easyenderchest$preserveCursorOnTransition(CallbackInfo ci) {

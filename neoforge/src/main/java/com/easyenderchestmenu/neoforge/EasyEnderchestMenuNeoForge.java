@@ -1,33 +1,36 @@
 package com.easyenderchestmenu.neoforge;
 
 import com.easyenderchestmenu.common.EasyEnderchestMenuCommon;
-import com.easyenderchestmenu.common.client.ModKeyMappings;
+import com.easyenderchestmenu.common.client.PocketShulkerConfigScreen;
 import com.easyenderchestmenu.common.interaction.AirClickHandler;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.Commands;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * Thin NeoForge client entrypoint. Registers NeoForge keybinds and events,
- * delegating all behavior to the loader-independent common module.
+ * Thin NeoForge client entrypoint. Registers NeoForge config screen, commands,
+ * and events, delegating all behavior to the loader-independent common module.
  */
 @Mod(value = "pocket_shulker", dist = Dist.CLIENT)
 public final class EasyEnderchestMenuNeoForge {
-	public EasyEnderchestMenuNeoForge(IEventBus modBus) {
+	public EasyEnderchestMenuNeoForge(IEventBus modBus, ModContainer modContainer) {
 		EasyEnderchestMenuCommon.init();
-		modBus.addListener(EasyEnderchestMenuNeoForge::onRegisterKeyMappings);
+		modContainer.registerExtensionPoint(
+			IConfigScreenFactory.class,
+			(container, parent) -> new PocketShulkerConfigScreen(parent)
+		);
 		NeoForge.EVENT_BUS.addListener(EasyEnderchestMenuNeoForge::onRightClickItem);
+		NeoForge.EVENT_BUS.addListener(EasyEnderchestMenuNeoForge::onRegisterClientCommands);
 		NeoForge.EVENT_BUS.addListener(EasyEnderchestMenuNeoForge::onClientTickPost);
-	}
-
-	private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
-		event.registerCategory(ModKeyMappings.CATEGORY);
-		ModKeyMappings.registerAll(event::register);
 	}
 
 	private static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
@@ -42,7 +45,19 @@ public final class EasyEnderchestMenuNeoForge {
 		}
 	}
 
+	private static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
+		event.getDispatcher().register(
+			Commands.literal("pocketshulker").executes(context -> {
+				AirClickHandler.requestOpenConfigScreen();
+				return 1;
+			})
+		);
+	}
+
 	private static void onClientTickPost(ClientTickEvent.Post event) {
+		if (AirClickHandler.consumePendingConfigScreen()) {
+			Minecraft.getInstance().setScreenAndShow(new PocketShulkerConfigScreen(null));
+		}
 		AirClickHandler.handleOpenHeldKeyTick();
 	}
 }

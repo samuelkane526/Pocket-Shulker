@@ -22,9 +22,11 @@ public final class ClientShulkerTooltipComponent implements ClientTooltipCompone
 	private static final int GRID_HEIGHT = ROWS * SLOT_SIZE;
 
 	private final NonNullList<ItemStack> items;
+	private final int highlightedSlot;
 
 	public ClientShulkerTooltipComponent(ShulkerTooltipComponent component) {
 		this.items = component.getItems();
+		this.highlightedSlot = component.getHighlightedSlot();
 	}
 
 	@Override
@@ -51,6 +53,8 @@ public final class ClientShulkerTooltipComponent implements ClientTooltipCompone
 			for (int col = 0; col < COLS; col++) {
 				int slotX = x + col * SLOT_SIZE;
 				int slotY = startY + row * SLOT_SIZE;
+				int slotIndex = row * COLS + col;
+				boolean isHighlighted = slotIndex == this.highlightedSlot;
 				graphics.blitSprite(
 					RenderPipelines.GUI_TEXTURED,
 					SLOT_SPRITE,
@@ -59,10 +63,16 @@ public final class ClientShulkerTooltipComponent implements ClientTooltipCompone
 					SLOT_SIZE,
 					SLOT_SIZE
 				);
-				ItemStack stack = this.items.get(row * COLS + col);
+				if (isHighlighted) {
+					graphics.fill(slotX + 1, slotY + 1, slotX + SLOT_SIZE - 1, slotY + SLOT_SIZE - 1, 0x45FFFFFF);
+				}
+				ItemStack stack = this.items.get(slotIndex);
 				if (!stack.isEmpty()) {
 					graphics.item(stack, slotX + 1, slotY + 1);
 					graphics.itemDecorations(font, stack, slotX + 1, slotY + 1);
+				}
+				if (isHighlighted) {
+					graphics.outline(slotX, slotY, SLOT_SIZE, SLOT_SIZE, 0xFFFFFFFF);
 				}
 			}
 		}

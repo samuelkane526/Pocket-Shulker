@@ -1,5 +1,6 @@
 package com.easyenderchestmenu.common;
 
+import com.easyenderchestmenu.common.client.PocketShulkerConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,5 +17,6 @@ public final class EasyEnderchestMenuCommon {
 
 	public static void init() {
 		LOGGER.info("Initializing EasyEnderchestMenu (single-player client mode)");
+		PocketShulkerConfig.load();
 	}
 }

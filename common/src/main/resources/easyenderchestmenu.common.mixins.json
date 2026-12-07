@@ -11,7 +11,6 @@
 		"ClientPacketListenerMixin",
 		"ClientTooltipComponentMixin",
 		"ItemStackMixin",
-		"KeyMappingAccessor",
 		"MouseHandlerMixin"
 	],
 	"injectors": {

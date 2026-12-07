@@ -13,6 +13,9 @@
 	"entrypoints": {
 		"client": [
 			"com.easyenderchestmenu.fabric.EasyEnderchestMenuFabric"
+		],
+		"modmenu": [
+			"com.easyenderchestmenu.fabric.ModMenuIntegration"
 		]
 	},
 	"mixins": [

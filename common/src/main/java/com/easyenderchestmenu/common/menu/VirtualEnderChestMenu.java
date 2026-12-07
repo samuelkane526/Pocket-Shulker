@@ -1,5 +1,6 @@
 package com.easyenderchestmenu.common.menu;
 
+import com.easyenderchestmenu.common.client.ModQolOptions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -31,7 +32,7 @@ public final class VirtualEnderChestMenu extends ChestMenu {
 	@Override
 	public void removed(Player player) {
 		super.removed(player);
-		if (!player.level().isClientSide() && !this.suppressCloseSound) {
+		if (!player.level().isClientSide() && !this.suppressCloseSound && ModQolOptions.isContainerSoundsEnabled()) {
 			player.level().playSound(
 				null,
 				player.getX(),

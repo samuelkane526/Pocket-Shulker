@@ -1,23 +1,87 @@
 package com.easyenderchestmenu.common.menu;
 
+import com.easyenderchestmenu.common.guard.SinglePlayerGuard;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Tracks per-player container session state on the integrated server as well as
- * lightweight volatile client-side containerId markers for single-player UI hooks.
+ * Tracks per-player container session state on the integrated server (including
+ * a parent-screen history stack for arbitrary nested Esc-return ordering) as well
+ * as lightweight volatile client-side containerId markers for single-player UI hooks.
  */
 public final class SessionContext {
 	public enum ParentOrigin {
 		NONE,
 		ENDER_CHEST_HAND,
 		ENDER_CHEST_BLOCK,
-		PLAYER_INVENTORY
+		PLAYER_INVENTORY,
+		SHULKER_BOX,
+		WORKSTATION
+	}
+
+	public sealed interface ParentFrame permits
+		PlayerInventoryFrame,
+		EnderChestHandFrame,
+		EnderChestBlockFrame,
+		VirtualShulkerFrame,
+		BlockShulkerFrame,
+		WorkstationFrame {
+		ParentOrigin origin();
+	}
+
+	public record PlayerInventoryFrame() implements ParentFrame {
+		@Override
+		public ParentOrigin origin() {
+			return ParentOrigin.PLAYER_INVENTORY;
+		}
+	}
+
+	public record EnderChestHandFrame() implements ParentFrame {
+		@Override
+		public ParentOrigin origin() {
+			return ParentOrigin.ENDER_CHEST_HAND;
+		}
+	}
+
+	public record EnderChestBlockFrame(BlockPos pos, ResourceKey<Level> dimension) implements ParentFrame {
+		@Override
+		public ParentOrigin origin() {
+			return ParentOrigin.ENDER_CHEST_BLOCK;
+		}
+	}
+
+	public record VirtualShulkerFrame(int lockedInvIndex, int nestedEnderSlot, Component title) implements ParentFrame {
+		@Override
+		public ParentOrigin origin() {
+			return ParentOrigin.SHULKER_BOX;
+		}
+	}
+
+	public record BlockShulkerFrame(BlockPos pos, ResourceKey<Level> dimension) implements ParentFrame {
+		@Override
+		public ParentOrigin origin() {
+			return ParentOrigin.SHULKER_BOX;
+		}
+	}
+
+	public record WorkstationFrame(ItemStack workstationStack) implements ParentFrame {
+		@Override
+		public ParentOrigin origin() {
+			return ParentOrigin.WORKSTATION;
+		}
 	}
 
 	private static final Map<UUID, SessionContext> SERVER_SESSIONS = new ConcurrentHashMap<>();
@@ -33,8 +97,10 @@ public final class SessionContext {
 	private static volatile boolean hasSavedCursor = false;
 	private static volatile double savedCursorX = 0.0;
 	private static volatile double savedCursorY = 0.0;
+	private static volatile List<ItemStack> clientEnderChestSnapshot = List.of();
+	private static volatile long lastEnderChestSnapshotRefreshMs = 0L;
 
-	private ParentOrigin parentOrigin = ParentOrigin.NONE;
+	private final Deque<ParentFrame> parentStack = new ArrayDeque<>();
 	private BlockPos enderChestPos;
 	private ResourceKey<Level> enderChestDimension;
 	private int lockedInvIndex = -1;
@@ -60,6 +126,42 @@ public final class SessionContext {
 		clearClientTracking();
 		pendingInventoryReturnContainerId = -1;
 		hasSavedCursor = false;
+		clientEnderChestSnapshot = List.of();
+		lastEnderChestSnapshotRefreshMs = 0L;
+	}
+
+	public static void updateClientEnderChestSnapshot(Container enderChest) {
+		if (enderChest == null) {
+			clientEnderChestSnapshot = List.of();
+			return;
+		}
+		int size = Math.min(27, enderChest.getContainerSize());
+		List<ItemStack> copy = new ArrayList<>(size);
+		for (int i = 0; i < size; i++) {
+			copy.add(enderChest.getItem(i).copy());
+		}
+		clientEnderChestSnapshot = List.copyOf(copy);
+	}
+
+	public static NonNullList<ItemStack> getClientEnderChestSnapshot() {
+		NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
+		List<ItemStack> snapshot = clientEnderChestSnapshot;
+		for (int i = 0; i < Math.min(27, snapshot.size()); i++) {
+			items.set(i, snapshot.get(i));
+		}
+		return items;
+	}
+
+	public static void requestEnderChestSnapshotIfStale(UUID playerUuid) {
+		long now = System.currentTimeMillis();
+		if (now - lastEnderChestSnapshotRefreshMs < 200L) {
+			return;
+		}
+		lastEnderChestSnapshotRefreshMs = now;
+		SinglePlayerGuard.runOnIntegratedServer(
+			playerUuid,
+			serverPlayer -> updateClientEnderChestSnapshot(serverPlayer.getEnderChestInventory())
+		);
 	}
 
 	public static void saveClientCursorPosition(double x, double y) {
@@ -80,8 +182,10 @@ public final class SessionContext {
 
 	public static void setClientEnderChestContainerId(int containerId) {
 		clientEnderChestContainerId = containerId;
-		clientNestedContainerId = -1;
-		clientNestedOrigin = ParentOrigin.NONE;
+		if (clientNestedContainerId != containerId) {
+			clientNestedContainerId = -1;
+			clientNestedOrigin = ParentOrigin.NONE;
+		}
 	}
 
 	public static boolean isClientEnderChestContainer(int containerId) {
@@ -90,7 +194,7 @@ public final class SessionContext {
 
 	public static void setClientNestedInfo(int containerId, ParentOrigin origin) {
 		clientNestedContainerId = containerId;
-		clientNestedOrigin = origin;
+		clientNestedOrigin = origin == null ? ParentOrigin.NONE : origin;
 	}
 
 	public static ParentOrigin getClientNestedOrigin(int containerId) {
@@ -119,38 +223,41 @@ public final class SessionContext {
 	}
 
 	public void reset() {
-		this.parentOrigin = ParentOrigin.NONE;
+		this.parentStack.clear();
 		this.enderChestPos = null;
 		this.enderChestDimension = null;
 		this.lockedInvIndex = -1;
 		this.nestedEnderSlot = -1;
 	}
 
-	public ParentOrigin getParentOrigin() {
-		return parentOrigin;
+	public void clearParentStack() {
+		this.parentStack.clear();
 	}
 
-	public void setEnderChestHandOrigin() {
-		this.parentOrigin = ParentOrigin.ENDER_CHEST_HAND;
-		this.enderChestPos = null;
-		this.enderChestDimension = null;
-		this.lockedInvIndex = -1;
-		this.nestedEnderSlot = -1;
+	public void pushParent(ParentFrame frame) {
+		if (frame != null) {
+			this.parentStack.push(frame);
+		}
+	}
+
+	public ParentFrame popParent() {
+		return this.parentStack.isEmpty() ? null : this.parentStack.pop();
+	}
+
+	public ParentFrame peekParent() {
+		return this.parentStack.peek();
+	}
+
+	public ParentOrigin getTopParentOrigin() {
+		ParentFrame top = this.parentStack.peek();
+		return top == null ? ParentOrigin.NONE : top.origin();
 	}
 
 	public void setEnderChestBlockOrigin(BlockPos pos, ResourceKey<Level> dimension) {
-		this.parentOrigin = ParentOrigin.ENDER_CHEST_BLOCK;
+		this.parentStack.clear();
 		this.enderChestPos = pos;
 		this.enderChestDimension = dimension;
 		this.lockedInvIndex = -1;
-		this.nestedEnderSlot = -1;
-	}
-
-	public void setPlayerInventoryOrigin(int lockedInvIndex) {
-		this.parentOrigin = ParentOrigin.PLAYER_INVENTORY;
-		this.enderChestPos = null;
-		this.enderChestDimension = null;
-		this.lockedInvIndex = lockedInvIndex;
 		this.nestedEnderSlot = -1;
 	}
 
